@@ -2,6 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::redirect('/', '/login');
+Route::view('/login', 'auth.login')->name('login');
+Route::view('/register', 'auth.register');
+
+Route::prefix('admin')->group(function () {
+    Route::view('dashboard', 'admin.dashboard');
+    Route::view('users', 'admin.users');
+    Route::view('stores', 'admin.stores');
+});
+
+Route::prefix('store')->group(function () {
+    Route::view('dashboard', 'store.dashboard');
 });
