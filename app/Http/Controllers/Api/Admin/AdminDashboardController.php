@@ -8,7 +8,6 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-
 class AdminDashboardController extends Controller
 {
     public function __invoke(): JsonResponse

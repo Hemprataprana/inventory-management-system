@@ -10,6 +10,8 @@ Route::prefix('admin')->group(function () {
     Route::view('dashboard', 'admin.dashboard');
     Route::view('users', 'admin.users');
     Route::view('stores', 'admin.stores');
+    Route::view('categories', 'admin.categories');
+    Route::view('products', 'admin.products');
 });
 
 Route::prefix('store')->group(function () {

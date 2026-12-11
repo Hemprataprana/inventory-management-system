@@ -6,14 +6,14 @@ use App\Http\Controllers\Api\Admin\UserApprovalController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Store\StoreDashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Admin\CategoryController;
+use App\Http\Controllers\Api\Admin\ProductController;
 
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-
     Route::middleware('auth:api')->post('logout', [AuthController::class, 'logout']);
-
     Route::middleware(['auth:api', 'approved'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
@@ -25,13 +25,13 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
     ->prefix('admin')
     ->group(function () {
         Route::get('dashboard', AdminDashboardController::class);
-
         Route::get('users', [UserApprovalController::class, 'index']);
         Route::post('users/{user}/approve', [UserApprovalController::class, 'approve']);
         Route::post('users/{user}/reject', [UserApprovalController::class, 'reject']);
         Route::post('users/{user}/block', [UserApprovalController::class, 'block']);
         Route::post('users/{user}/unblock', [UserApprovalController::class, 'unblock']);
-
+        Route::apiResource('categories', CategoryController::class)->except('show');
+        Route::apiResource('products', ProductController::class)->except('show');
         Route::apiResource('stores', StoreController::class)->except('show');
     });
 
@@ -39,6 +39,6 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
 Route::middleware(['auth:api', 'approved', 'role:store'])
     ->prefix('store')
     ->group(function () {
-        Route::get('ping', fn () => response()->json(['message' => 'Store area OK']));
+        Route::get('ping', fn() => response()->json(['message' => 'Store area OK']));
         Route::get('dashboard', StoreDashboardController::class);
     });
