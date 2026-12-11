@@ -1,5 +1,35 @@
-body { background: #f4f6f9; }
-.sidebar { min-height: calc(100vh - 56px); }
-.stat-card { border-left: 4px solid #0d6efd; }
-.stat-card .stat-number { font-size: 2rem; font-weight: 700; }
-#toastArea { position: fixed; top: 1rem; right: 1rem; z-index: 2000; }
+body {
+    background: #f4f6f9;
+}
+.sidebar {
+    min-height: calc(100vh - 56px);
+}
+.stat-card {
+    border-left: 4px solid #0d6efd;
+}
+.stat-card .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+}
+#toastArea {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2000;
+}
+.thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9ecef;
+    color: #6c757d;
+}
+.preview-img {
+    max-height: 110px;
+}

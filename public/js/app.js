@@ -1,135 +1,191 @@
 /* Shared helpers for the Inventory System UI */
-const API = '/api';
+const API = "/api";
 
 /* ---------- Auth and token handling ---------- */
 const Auth = {
-  token() { return localStorage.getItem('access_token'); },
+    token() {
+        return localStorage.getItem("access_token");
+    },
 
-  user() {
-    try { return JSON.parse(localStorage.getItem('user')); } catch (e) { return null; }
-  },
+    user() {
+        try {
+            return JSON.parse(localStorage.getItem("user"));
+        } catch (e) {
+            return null;
+        }
+    },
 
-  save(token, user) {
-    localStorage.setItem('access_token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-  },
+    save(token, user) {
+        localStorage.setItem("access_token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+    },
 
-  clear() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('user');
-  },
+    clear() {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user");
+    },
 
-  home(role) { return role === 'admin' ? '/admin/dashboard' : '/store/dashboard'; },
+    home(role) {
+        return role === "admin" ? "/admin/dashboard" : "/store/dashboard";
+    },
 
-  logoutLocal() {
-    Auth.clear();
-    window.location.href = '/login';
-  },
+    logoutLocal() {
+        Auth.clear();
+        window.location.href = "/login";
+    },
 
-  logout() {
-    $.ajax({ url: API + '/auth/logout', method: 'POST' }).always(Auth.logoutLocal);
-  },
+    logout() {
+        $.ajax({ url: API + "/auth/logout", method: "POST" }).always(
+            Auth.logoutLocal,
+        );
+    },
 
-  /* Runs on every panel page: verifies the token and the role, then shows the page */
-  guard(role, onReady) {
-    if (!Auth.token()) { Auth.logoutLocal(); return; }
-
-    api('GET', '/auth/me')
-      .done(function (res) {
-        const user = res.user;
-
-        if (user.role !== role) {
-          window.location.href = Auth.home(user.role);
-          return;
+    /* Runs on every panel page: verifies the token and the role, then shows the page */
+    guard(role, onReady) {
+        if (!Auth.token()) {
+            Auth.logoutLocal();
+            return;
         }
 
-        localStorage.setItem('user', JSON.stringify(user));
-        $('#navUserName').text(user.name);
-        $('#appBody').removeClass('d-none');
-        if (onReady) onReady(user);
-      })
-      .fail(function (xhr) {
-        if (xhr.status === 401 || xhr.status === 403) {
-          Auth.logoutLocal();
-        } else {
-          $('#appBody').removeClass('d-none');
-          toast('Cannot reach the server.', 'danger');
-        }
-      });
-  }
+        api("GET", "/auth/me")
+            .done(function (res) {
+                const user = res.user;
+
+                if (user.role !== role) {
+                    window.location.href = Auth.home(user.role);
+                    return;
+                }
+
+                localStorage.setItem("user", JSON.stringify(user));
+                $("#navUserName").text(user.name);
+                $("#appBody").removeClass("d-none");
+                if (onReady) onReady(user);
+            })
+            .fail(function (xhr) {
+                if (xhr.status === 401 || xhr.status === 403) {
+                    Auth.logoutLocal();
+                } else {
+                    $("#appBody").removeClass("d-none");
+                    toast("Cannot reach the server.", "danger");
+                }
+            });
+    },
 };
 
 /* ---------- AJAX setup: JSON in, JSON out, token on every call ---------- */
 $.ajaxSetup({
-  dataType: 'json',
-  contentType: 'application/json',
-  beforeSend: function (xhr) {
-    xhr.setRequestHeader('Accept', 'application/json');
-    const t = Auth.token();
-    if (t) xhr.setRequestHeader('Authorization', 'Bearer ' + t);
-  }
+    dataType: "json",
+    contentType: "application/json",
+    beforeSend: function (xhr) {
+        xhr.setRequestHeader("Accept", "application/json");
+        const t = Auth.token();
+        if (t) xhr.setRequestHeader("Authorization", "Bearer " + t);
+    },
 });
 
 function api(method, path, data) {
-  const opts = { url: API + path, method: method };
-  if (data !== undefined) {
-    opts.data = (method === 'GET') ? data : JSON.stringify(data);
-  }
-  return $.ajax(opts);
+    const opts = { url: API + path, method: method };
+    if (data !== undefined) {
+        opts.data = method === "GET" ? data : JSON.stringify(data);
+    }
+    /* multipart upload (files). Updates use POST + _method=PUT, because PHP doesn't read multipart PUT bodies */
+    function apiForm(path, formData) {
+        return $.ajax({
+            url: API + path,
+            method: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+        });
+    }
+
+    function formatMoney(value) {
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+        }).format(Number(value) || 0);
+    }
+    return $.ajax(opts);
 }
 
 /* ---------- Messages ---------- */
 function toast(message, type) {
-  type = type || 'success';
-  const $t = $(
-    '<div class="toast align-items-center text-bg-' + type + ' border-0" role="alert">' +
-      '<div class="d-flex">' +
-        '<div class="toast-body"></div>' +
-        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
-      '</div>' +
-    '</div>'
-  );
-  $t.find('.toast-body').text(message);
-  $('#toastArea').append($t);
-  $t[0].addEventListener('hidden.bs.toast', function () { $t.remove(); });
-  new bootstrap.Toast($t[0], { delay: 4000 }).show();
+    type = type || "success";
+    const $t = $(
+        '<div class="toast align-items-center text-bg-' +
+            type +
+            ' border-0" role="alert">' +
+            '<div class="d-flex">' +
+            '<div class="toast-body"></div>' +
+            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
+            "</div>" +
+            "</div>",
+    );
+    $t.find(".toast-body").text(message);
+    $("#toastArea").append($t);
+    $t[0].addEventListener("hidden.bs.toast", function () {
+        $t.remove();
+    });
+    new bootstrap.Toast($t[0], { delay: 4000 }).show();
 }
 
 function errorMessage(xhr) {
-  const r = xhr.responseJSON;
-  if (r && r.errors) return Object.values(r.errors)[0][0];
-  return (r && r.message) || 'Something went wrong. Please try again.';
+    const r = xhr.responseJSON;
+    if (r && r.errors) return Object.values(r.errors)[0][0];
+    return (r && r.message) || "Something went wrong. Please try again.";
 }
 
 function showError(xhr) {
-  if (xhr.status === 401) { Auth.logoutLocal(); return; }
-  const msg = errorMessage(xhr);
-  if (xhr.status === 403 && /not active/i.test(msg)) { Auth.logoutLocal(); return; }
-  toast(msg, 'danger');
+    if (xhr.status === 401) {
+        Auth.logoutLocal();
+        return;
+    }
+    const msg = errorMessage(xhr);
+    if (xhr.status === 403 && /not active/i.test(msg)) {
+        Auth.logoutLocal();
+        return;
+    }
+    toast(msg, "danger");
 }
 
 /* ---------- Form helpers ---------- */
 function clearFieldErrors($form) {
-  $form.find('.is-invalid').removeClass('is-invalid');
-  $form.find('.invalid-feedback').text('');
+    $form.find(".is-invalid").removeClass("is-invalid");
+    $form.find(".invalid-feedback").text("");
 }
 
 function showFieldErrors($form, errors) {
-  $.each(errors || {}, function (field, msgs) {
-    const $input = $form.find('[name="' + field + '"]');
-    $input.addClass('is-invalid');
-    $input.siblings('.invalid-feedback').text(msgs[0]);
-  });
+    $.each(errors || {}, function (field, msgs) {
+        const $input = $form.find('[name="' + field + '"]');
+        $input.addClass("is-invalid");
+        $input.siblings(".invalid-feedback").text(msgs[0]);
+    });
 }
 
 /* ---------- Small utilities ---------- */
 function esc(value) {
-  return $('<div>').text(value == null ? '' : value).html();   // prevents XSS when building HTML
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 function statusBadge(status) {
-  const map = { pending: 'warning text-dark', approved: 'success', rejected: 'danger', blocked: 'dark' };
-  return '<span class="badge bg-' + (map[status] || 'secondary') + '">' + esc(status) + '</span>';
+    const map = {
+        pending: "warning text-dark",
+        approved: "success",
+        rejected: "danger",
+        blocked: "dark",
+    };
+    return (
+        '<span class="badge bg-' +
+        (map[status] || "secondary") +
+        '">' +
+        esc(status) +
+        "</span>"
+    );
 }
 
-$(document).on('click', '#logoutBtn', Auth.logout);
+$(document).on("click", "#logoutBtn", Auth.logout);
