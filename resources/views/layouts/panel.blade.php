@@ -59,6 +59,10 @@
                             class="list-group-item list-group-item-action {{ request()->is('admin/allocations') ? 'active' : '' }}">
                             <i class="bi bi-arrow-left-right me-2"></i>Allocations
                         </a>
+                        <a href="/admin/damage-reports"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/damage-reports') ? 'active' : '' }}">
+                            <i class="bi bi-exclamation-octagon me-2"></i>Damage Reports
+                        </a>
                     @else
                         <a href="/store/dashboard"
                             class="list-group-item list-group-item-action {{ request()->is('store/dashboard') ? 'active' : '' }}">
@@ -71,6 +75,10 @@
                         <a href="/store/stock"
                             class="list-group-item list-group-item-action {{ request()->is('store/stock') ? 'active' : '' }}">
                             <i class="bi bi-boxes me-2"></i>My Stock
+                        </a>
+                        <a href="/store/history"
+                            class="list-group-item list-group-item-action {{ request()->is('store/history') ? 'active' : '' }}">
+                            <i class="bi bi-clock-history me-2"></i>History
                         </a>
                     @endif
                 </div>

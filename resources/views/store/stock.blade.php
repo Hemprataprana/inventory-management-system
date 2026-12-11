@@ -31,6 +31,7 @@
                     <th class="d-none d-md-table-cell">Category</th>
                     <th>Quantity</th>
                     <th class="d-none d-sm-table-cell">Price</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody id="stockBody"></tbody>
@@ -43,14 +44,106 @@
         <button id="nextBtn" class="btn btn-outline-secondary btn-sm">Next</button>
     </div>
 </div>
+
+<!-- Stock out -->
+<div class="modal fade" id="outModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="outForm" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title">Stock out (sold or used)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="border rounded p-2 mb-3 bg-light">
+                    <div class="fw-semibold" id="outProduct"></div>
+                    <div class="small text-muted" id="outCurrent"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" name="quantity" class="form-control" min="1" step="1">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Reason</label>
+                    <select name="reason" class="form-select">
+                        <option value="sold">Sold</option>
+                        <option value="used">Used internally</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Note (optional)</label>
+                    <input type="text" name="note" class="form-control" maxlength="255">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div id="outPreview" class="small"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Record stock out</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Damage / expiry -->
+<div class="modal fade" id="damageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="damageForm" class="modal-content" novalidate>
+            <div class="modal-header">
+                <h5 class="modal-title">Report damaged or expired items</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="border rounded p-2 mb-3 bg-light">
+                    <div class="fw-semibold" id="damageProduct"></div>
+                    <div class="small text-muted" id="damageCurrent"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">What happened?</label>
+                    <select name="type" class="form-select">
+                        <option value="damaged">Damaged</option>
+                        <option value="expired">Expired</option>
+                    </select>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quantity affected</label>
+                    <input type="number" name="quantity" class="form-control" min="1" step="1">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Note (optional)</label>
+                    <textarea name="note" class="form-control" rows="2" maxlength="500"></textarea>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div id="damagePreview" class="small"></div>
+                <div class="alert alert-warning py-2 small mt-2 mb-0">
+                    These items are written off and removed from your stock. The admin can see this report.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit report</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
 const state = { page: 1 };
+let rowsByProduct = {};
+let selected = null;
 let searchTimer = null, listRequest = null;
 
+const outModal = new bootstrap.Modal(document.getElementById('outModal'));
+const damageModal = new bootstrap.Modal(document.getElementById('damageModal'));
+
 function filters() {
+    const p = new URLSearchParams(window.location.search);
     return { q: $('#search').val().trim(), level: $('#filterLevel').val() };
 }
 
@@ -62,11 +155,17 @@ function levelBadge(qty, reorder) {
 
 function stockRow(s) {
     const p = s.product, qty = Number(s.quantity);
+    const off = qty === 0 ? ' disabled' : '';
+
     return '<tr>' +
         '<td><div class="fw-semibold">' + esc(p.name) + '</div><div class="small text-muted"><code>' + esc(p.sku) + '</code></div></td>' +
         '<td class="d-none d-md-table-cell">' + esc(p.category ? p.category.name : '-') + '</td>' +
         '<td><span class="fw-bold">' + qty + '</span> ' + esc(p.unit) + '<div>' + levelBadge(qty, p.reorder_level) + '</div></td>' +
         '<td class="d-none d-sm-table-cell">' + formatMoney(p.price) + '</td>' +
+        '<td class="text-end text-nowrap">' +
+            '<button class="btn btn-primary btn-sm btn-out" data-id="' + s.product_id + '"' + off + '>Stock out</button> ' +
+            '<button class="btn btn-outline-danger btn-sm btn-damage" data-id="' + s.product_id + '"' + off + '>Damage</button>' +
+        '</td>' +
     '</tr>';
 }
 
@@ -82,9 +181,10 @@ function loadStock() {
     req.done(function (res) {
         if (!res.data.length && res.current_page > 1) { state.page = res.last_page; loadStock(); return; }
 
+        rowsByProduct = {};
         $('#stockBody').html(res.data.length
-            ? res.data.map(stockRow).join('')
-            : '<tr><td colspan="4" class="text-center text-muted py-4">No stock yet. Confirm an incoming allocation to see items here.</td></tr>');
+            ? res.data.map(function (s) { rowsByProduct[s.product_id] = s; return stockRow(s); }).join('')
+            : '<tr><td colspan="5" class="text-center text-muted py-4">No stock found. Confirm an incoming allocation to see items here.</td></tr>');
 
         $('#pageInfo').text(res.total ? 'Showing ' + res.from + '-' + res.to + ' of ' + res.total : '0 products');
         $('#prevBtn').prop('disabled', res.current_page <= 1);
@@ -94,7 +194,50 @@ function loadStock() {
     .always(function () { if (req === listRequest) $('#stockBody').css('opacity', 1); });
 }
 
+/* shows "Remaining after: X" and blocks quantities above what is available */
+function preview($form, $box) {
+    const qty = parseInt($form.find('[name=quantity]').val(), 10);
+    const $btn = $form.find('button[type=submit]');
+
+    if (!qty || qty < 1) { $box.text(''); $btn.prop('disabled', false); return; }
+
+    const left = Number(selected.quantity) - qty;
+    if (left < 0) {
+        $box.html('<span class="text-danger">Not enough stock. Only ' + selected.quantity + ' available.</span>');
+        $btn.prop('disabled', true);
+    } else {
+        $box.html('Remaining after this: <strong>' + left + '</strong>');
+        $btn.prop('disabled', false);
+    }
+}
+
+function send($form, url, payload, modal) {
+    clearFieldErrors($form);
+    const $btn = $form.find('button[type=submit]').prop('disabled', true);
+
+    api('POST', url, payload)
+        .done(function (res) { modal.hide(); toast(res.message); loadStock(); })
+        .fail(function (xhr) {
+            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) showFieldErrors($form, xhr.responseJSON.errors);
+            else showError(xhr);
+        })
+        .always(function () { $btn.prop('disabled', false); });
+}
+
+function openFor(id, $form, $name, $current, $box, modal) {
+    selected = rowsByProduct[id];
+    clearFieldErrors($form);
+    $form[0].reset();
+    $name.text(selected.product.name + ' (' + selected.product.sku + ')');
+    $current.text('In your store now: ' + selected.quantity + ' ' + selected.product.unit);
+    $box.text('');
+    $form.find('button[type=submit]').prop('disabled', false);
+    modal.show();
+}
+
 Auth.guard('store', function () {
+    const p = new URLSearchParams(window.location.search);
+    if (['in', 'low', 'out'].includes(p.get('level'))) $('#filterLevel').val(p.get('level'));
     loadStock();
 
     $('#search').on('input', function () {
@@ -110,6 +253,39 @@ Auth.guard('store', function () {
     });
     $('#prevBtn').on('click', function () { state.page--; loadStock(); });
     $('#nextBtn').on('click', function () { state.page++; loadStock(); });
+
+    /* stock out */
+    $('#stockBody').on('click', '.btn-out', function () {
+        openFor($(this).data('id'), $('#outForm'), $('#outProduct'), $('#outCurrent'), $('#outPreview'), outModal);
+    });
+    $('#outForm [name=quantity]').on('input', function () { preview($('#outForm'), $('#outPreview')); });
+    $('#outForm').on('submit', function (e) {
+        e.preventDefault();
+        const $f = $(this);
+        send($f, '/store/stock-out', {
+            product_id: selected.product_id,
+            quantity: parseInt($f.find('[name=quantity]').val(), 10) || '',
+            reason: $f.find('[name=reason]').val(),
+            note: $f.find('[name=note]').val()
+        }, outModal);
+    });
+
+    /* damage and expiry */
+    $('#stockBody').on('click', '.btn-damage', function () {
+        openFor($(this).data('id'), $('#damageForm'), $('#damageProduct'), $('#damageCurrent'), $('#damagePreview'), damageModal);
+    });
+    $('#damageForm [name=quantity]').on('input', function () { preview($('#damageForm'), $('#damagePreview')); });
+    $('#damageForm').on('submit', function (e) {
+        e.preventDefault();
+        const $f = $(this);
+        if (!confirm('Write off these items? This cannot be undone.')) return;
+        send($f, '/store/damage-reports', {
+            product_id: selected.product_id,
+            type: $f.find('[name=type]').val(),
+            quantity: parseInt($f.find('[name=quantity]').val(), 10) || '',
+            note: $f.find('[name=note]').val()
+        }, damageModal);
+    });
 });
 </script>
 @endpush
