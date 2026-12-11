@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\Admin\DamageReportController as AdminDamageReportCo
 use App\Http\Controllers\Api\Store\DamageReportController as StoreDamageReportController;
 use App\Http\Controllers\Api\Store\MovementController as StoreMovementController;
 use App\Http\Controllers\Api\Store\StockOutController;
+use App\Http\Controllers\Api\Admin\StockRequestController as AdminStockRequestController;
+use App\Http\Controllers\Api\Store\StockRequestController as StoreStockRequestController;
 
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
@@ -47,6 +49,7 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
             Route::get('stock', [WarehouseStockController::class, 'index']);
             Route::post('receive', [WarehouseStockController::class, 'receive']);
             Route::post('adjust', [WarehouseStockController::class, 'adjust']);
+
         });
 
         Route::get('movements', [MovementController::class, 'index']);
@@ -56,6 +59,10 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         Route::get('allocations/{allocation}', [AdminAllocationController::class, 'show']);
         Route::post('allocations/{allocation}/cancel', [AdminAllocationController::class, 'cancel']);
         Route::get('damage-reports', [AdminDamageReportController::class, 'index']);
+        Route::get('stock-requests', [AdminStockRequestController::class, 'index']);
+Route::get('stock-requests/{stockRequest}', [AdminStockRequestController::class, 'show']);
+Route::post('stock-requests/{stockRequest}/approve', [AdminStockRequestController::class, 'approve']);
+Route::post('stock-requests/{stockRequest}/reject', [AdminStockRequestController::class, 'reject']);
     });
 
 /* ---------- Store ---------- */
@@ -72,4 +79,9 @@ Route::middleware(['auth:api', 'approved', 'role:store'])
         Route::post('stock-out', [StockOutController::class, 'store']);
         Route::post('damage-reports', [StoreDamageReportController::class, 'store']);
         Route::get('movements', [StoreMovementController::class, 'index']);
+        Route::get('request-products', [StoreStockRequestController::class, 'products']);
+Route::get('stock-requests', [StoreStockRequestController::class, 'index']);
+Route::post('stock-requests', [StoreStockRequestController::class, 'store']);
+Route::get('stock-requests/{id}', [StoreStockRequestController::class, 'show'])->whereNumber('id');
+Route::post('stock-requests/{id}/cancel', [StoreStockRequestController::class, 'cancel'])->whereNumber('id');
     });
