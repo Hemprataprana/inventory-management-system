@@ -59,10 +59,15 @@
                             class="list-group-item list-group-item-action {{ request()->is('admin/allocations') ? 'active' : '' }}">
                             <i class="bi bi-arrow-left-right me-2"></i>Allocations
                         </a>
+                        <a href="/admin/requests"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/requests') ? 'active' : '' }}">
+                            <i class="bi bi-inbox me-2"></i>Stock Requests
+                        </a>
                         <a href="/admin/damage-reports"
                             class="list-group-item list-group-item-action {{ request()->is('admin/damage-reports') ? 'active' : '' }}">
                             <i class="bi bi-exclamation-octagon me-2"></i>Damage Reports
                         </a>
+
                     @else
                         <a href="/store/dashboard"
                             class="list-group-item list-group-item-action {{ request()->is('store/dashboard') ? 'active' : '' }}">
@@ -71,6 +76,10 @@
                         <a href="/store/incoming"
                             class="list-group-item list-group-item-action {{ request()->is('store/incoming') ? 'active' : '' }}">
                             <i class="bi bi-truck me-2"></i>Incoming Stock
+                        </a>
+                        <a href="/store/requests"
+                            class="list-group-item list-group-item-action {{ request()->is('store/requests') ? 'active' : '' }}">
+                            <i class="bi bi-send me-2"></i>Restock Requests
                         </a>
                         <a href="/store/stock"
                             class="list-group-item list-group-item-action {{ request()->is('store/stock') ? 'active' : '' }}">
