@@ -15,10 +15,12 @@ Route::prefix('admin')->group(function () {
     Route::view('warehouse', 'admin.warehouse');
     Route::view('ledger', 'admin.ledger');
     Route::view('allocations', 'admin.allocations');
+    Route::view('damage-reports', 'admin.damage-reports');
 });
 
 Route::prefix('store')->group(function () {
     Route::view('dashboard', 'store.dashboard');
     Route::view('incoming', 'store.incoming');
     Route::view('stock', 'store.stock');
+    Route::view('history', 'store.history');
 });

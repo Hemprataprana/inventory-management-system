@@ -13,6 +13,11 @@ use App\Http\Controllers\Api\Admin\WarehouseStockController;
 use App\Http\Controllers\Api\Admin\AllocationController as AdminAllocationController;
 use App\Http\Controllers\Api\Store\AllocationController as StoreAllocationController;
 use App\Http\Controllers\Api\Store\StockController as StoreStockController;
+use App\Http\Controllers\Api\Admin\DamageReportController as AdminDamageReportController;
+use App\Http\Controllers\Api\Store\DamageReportController as StoreDamageReportController;
+use App\Http\Controllers\Api\Store\MovementController as StoreMovementController;
+use App\Http\Controllers\Api\Store\StockOutController;
+
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -50,6 +55,7 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         Route::post('allocations', [AdminAllocationController::class, 'store']);
         Route::get('allocations/{allocation}', [AdminAllocationController::class, 'show']);
         Route::post('allocations/{allocation}/cancel', [AdminAllocationController::class, 'cancel']);
+        Route::get('damage-reports', [AdminDamageReportController::class, 'index']);
     });
 
 /* ---------- Store ---------- */
@@ -63,4 +69,7 @@ Route::middleware(['auth:api', 'approved', 'role:store'])
         Route::post('allocations/{id}/receive', [StoreAllocationController::class, 'receive'])->whereNumber('id');
         Route::post('allocations/{id}/reject', [StoreAllocationController::class, 'reject'])->whereNumber('id');
         Route::get('stock', [StoreStockController::class, 'index']);
+        Route::post('stock-out', [StockOutController::class, 'store']);
+        Route::post('damage-reports', [StoreDamageReportController::class, 'store']);
+        Route::get('movements', [StoreMovementController::class, 'index']);
     });
