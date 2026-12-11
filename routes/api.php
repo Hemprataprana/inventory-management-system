@@ -10,7 +10,9 @@ use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Api\Admin\ProductController;
 use App\Http\Controllers\Api\Admin\MovementController;
 use App\Http\Controllers\Api\Admin\WarehouseStockController;
-
+use App\Http\Controllers\Api\Admin\AllocationController as AdminAllocationController;
+use App\Http\Controllers\Api\Store\AllocationController as StoreAllocationController;
+use App\Http\Controllers\Api\Store\StockController as StoreStockController;
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -43,6 +45,11 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         });
 
         Route::get('movements', [MovementController::class, 'index']);
+        Route::get('allocation-products', [AdminAllocationController::class, 'products']);
+        Route::get('allocations', [AdminAllocationController::class, 'index']);
+        Route::post('allocations', [AdminAllocationController::class, 'store']);
+        Route::get('allocations/{allocation}', [AdminAllocationController::class, 'show']);
+        Route::post('allocations/{allocation}/cancel', [AdminAllocationController::class, 'cancel']);
     });
 
 /* ---------- Store ---------- */
@@ -51,4 +58,9 @@ Route::middleware(['auth:api', 'approved', 'role:store'])
     ->group(function () {
         Route::get('ping', fn() => response()->json(['message' => 'Store area OK']));
         Route::get('dashboard', StoreDashboardController::class);
+        Route::get('allocations', [StoreAllocationController::class, 'index']);
+        Route::get('allocations/{id}', [StoreAllocationController::class, 'show'])->whereNumber('id');
+        Route::post('allocations/{id}/receive', [StoreAllocationController::class, 'receive'])->whereNumber('id');
+        Route::post('allocations/{id}/reject', [StoreAllocationController::class, 'reject'])->whereNumber('id');
+        Route::get('stock', [StoreStockController::class, 'index']);
     });

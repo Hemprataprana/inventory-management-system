@@ -14,4 +14,8 @@ class Store extends Model
     {
         return $this->hasMany(StoreStock::class);
     }
+    public function allocations()
+    {
+        return $this->hasMany(Allocation::class);
+    }
 }

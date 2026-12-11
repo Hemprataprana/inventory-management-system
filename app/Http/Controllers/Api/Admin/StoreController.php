@@ -11,7 +11,7 @@ class StoreController extends Controller
     public function index(Request $request): JsonResponse
     {
         $stores = Store::withCount(['users', 'stock'])
-            ->when($request->boolean('active'), fn ($q) => $q->where('is_active', true))
+            ->when($request->boolean('active'), fn($q) => $q->where('is_active', true))
             ->orderBy('name')
             ->get();
         return response()->json(['data' => $stores]);
@@ -31,9 +31,9 @@ class StoreController extends Controller
 
     public function destroy(Store $store): JsonResponse
     {
-        if ($store->users()->exists() || $store->stock()->exists()) {
+        if ($store->users()->exists() || $store->stock()->exists() || $store->allocations()->exists()) {
             return response()->json([
-                'message' => 'This store has users or stock records. Deactivate it instead of deleting.',
+                'message' => 'This store has users, stock or allocation history. Deactivate it instead of deleting.',
             ], 422);
         }
         $store->delete();
@@ -42,10 +42,10 @@ class StoreController extends Controller
     private function validated(Request $request, ?Store $store = null): array
     {
         return $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
-            'code'      => ['required', 'string', 'max:20', Rule::unique('stores', 'code')->ignore($store?->id)],
-            'address'   => ['nullable', 'string', 'max:255'],
-            'phone'     => ['nullable', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', Rule::unique('stores', 'code')->ignore($store?->id)],
+            'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'is_active' => ['required', 'boolean'],
         ]);
     }

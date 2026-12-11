@@ -14,8 +14,11 @@ Route::prefix('admin')->group(function () {
     Route::view('products', 'admin.products');
     Route::view('warehouse', 'admin.warehouse');
     Route::view('ledger', 'admin.ledger');
+    Route::view('allocations', 'admin.allocations');
 });
 
 Route::prefix('store')->group(function () {
     Route::view('dashboard', 'store.dashboard');
+    Route::view('incoming', 'store.incoming');
+    Route::view('stock', 'store.stock');
 });

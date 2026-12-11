@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Models\AllocationItem;
 
 class ProductController extends Controller
 {
@@ -72,6 +73,15 @@ class ProductController extends Controller
 
     public function destroy(Product $product): JsonResponse
     {
+        $inPendingAllocation = AllocationItem::where('product_id', $product->id)
+            ->whereHas('allocation', fn($q) => $q->where('status', 'pending'))
+            ->exists();
+
+        if ($inPendingAllocation) {
+            return response()->json([
+                'message' => 'This product is part of a pending allocation and cannot be deleted yet.',
+            ], 422);
+        }
         $warehouseQty = (int) ($product->warehouseStock?->quantity ?? 0);
         $storeQty = (int) $product->storeStock()->sum('quantity');
         if ($warehouseQty > 0 || $storeQty > 0) {

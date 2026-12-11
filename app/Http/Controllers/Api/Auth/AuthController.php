@@ -35,24 +35,28 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->email)->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid email or password.'], 401);
         }
 
         $statusMessage = match ($user->status) {
-            'pending'  => 'Your account is awaiting admin approval.',
+            'pending' => 'Your account is awaiting admin approval.',
             'rejected' => 'Your registration was rejected. Reason: ' . ($user->rejection_reason ?? 'not specified'),
-            'blocked'  => 'Your account has been blocked. Please contact the admin.',
-            default    => null,
+            'blocked' => 'Your account has been blocked. Please contact the admin.',
+            default => null,
         };
 
         if ($statusMessage) {
             return response()->json(['message' => $statusMessage], 403);
         }
 
-        if ($user->isStoreUser() && ! $user->store_id) {
+        if ($user->isStoreUser() && !$user->store_id) {
             return response()->json(['message' => 'No store is assigned to your account yet.'], 403);
+            if ($user->isStoreUser() && !$user->store?->is_active) {
+                return response()->json(['message' => 'Your store is currently inactive. Please contact the admin.'], 403);
+            }
         }
+
 
         // the token is only issued after every check has passed
         $token = auth('api')->login($user);
