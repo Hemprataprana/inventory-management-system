@@ -35,3 +35,4 @@ body {
 }
 .stat-card.stat-warning { border-left-color: #ffc107; }
 .stat-card.stat-danger  { border-left-color: #dc3545; }
+.result-list { max-height: 260px; overflow-y: auto; z-index: 1060; }

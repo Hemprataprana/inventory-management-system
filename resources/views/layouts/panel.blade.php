@@ -55,10 +55,22 @@
                             class="list-group-item list-group-item-action {{ request()->is('admin/ledger') ? 'active' : '' }}">
                             <i class="bi bi-journal-text me-2"></i>Stock Ledger
                         </a>
+                        <a href="/admin/allocations"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/allocations') ? 'active' : '' }}">
+                            <i class="bi bi-arrow-left-right me-2"></i>Allocations
+                        </a>
                     @else
                         <a href="/store/dashboard"
                             class="list-group-item list-group-item-action {{ request()->is('store/dashboard') ? 'active' : '' }}">
                             <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                        <a href="/store/incoming"
+                            class="list-group-item list-group-item-action {{ request()->is('store/incoming') ? 'active' : '' }}">
+                            <i class="bi bi-truck me-2"></i>Incoming Stock
+                        </a>
+                        <a href="/store/stock"
+                            class="list-group-item list-group-item-action {{ request()->is('store/stock') ? 'active' : '' }}">
+                            <i class="bi bi-boxes me-2"></i>My Stock
                         </a>
                     @endif
                 </div>
