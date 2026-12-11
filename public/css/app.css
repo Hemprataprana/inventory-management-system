@@ -33,3 +33,5 @@ body {
 .preview-img {
     max-height: 110px;
 }
+.stat-card.stat-warning { border-left-color: #ffc107; }
+.stat-card.stat-danger  { border-left-color: #dc3545; }

@@ -47,6 +47,14 @@
                             class="list-group-item list-group-item-action {{ request()->is('admin/products') ? 'active' : '' }}">
                             <i class="bi bi-box me-2"></i>Products
                         </a>
+                        <a href="/admin/warehouse"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/warehouse') ? 'active' : '' }}">
+                            <i class="bi bi-building me-2"></i>Warehouse
+                        </a>
+                        <a href="/admin/ledger"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/ledger') ? 'active' : '' }}">
+                            <i class="bi bi-journal-text me-2"></i>Stock Ledger
+                        </a>
                     @else
                         <a href="/store/dashboard"
                             class="list-group-item list-group-item-action {{ request()->is('store/dashboard') ? 'active' : '' }}">

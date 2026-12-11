@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\Store\StoreDashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Api\Admin\ProductController;
+use App\Http\Controllers\Api\Admin\MovementController;
+use App\Http\Controllers\Api\Admin\WarehouseStockController;
 
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
@@ -33,6 +35,14 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         Route::apiResource('categories', CategoryController::class)->except('show');
         Route::apiResource('products', ProductController::class)->except('show');
         Route::apiResource('stores', StoreController::class)->except('show');
+        Route::prefix('warehouse')->group(function () {
+            Route::get('summary', [WarehouseStockController::class, 'summary']);
+            Route::get('stock', [WarehouseStockController::class, 'index']);
+            Route::post('receive', [WarehouseStockController::class, 'receive']);
+            Route::post('adjust', [WarehouseStockController::class, 'adjust']);
+        });
+
+        Route::get('movements', [MovementController::class, 'index']);
     });
 
 /* ---------- Store ---------- */
