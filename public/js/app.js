@@ -88,24 +88,22 @@ function api(method, path, data) {
     if (data !== undefined) {
         opts.data = method === "GET" ? data : JSON.stringify(data);
     }
-    /* multipart upload (files). Updates use POST + _method=PUT, because PHP doesn't read multipart PUT bodies */
-    function apiForm(path, formData) {
-        return $.ajax({
-            url: API + path,
-            method: "POST",
-            data: formData,
-            processData: false,
-            contentType: false,
-        });
-    }
-
-    function formatMoney(value) {
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-        }).format(Number(value) || 0);
-    }
     return $.ajax(opts);
+}
+function apiForm(path, formData) {
+    return $.ajax({
+        url: API + path,
+        method: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+    });
+}
+function formatMoney(value) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+    }).format(Number(value) || 0);
 }
 
 /* ---------- Messages ---------- */
