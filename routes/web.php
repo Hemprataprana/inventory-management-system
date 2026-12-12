@@ -17,6 +17,7 @@ Route::prefix('admin')->group(function () {
     Route::view('allocations', 'admin.allocations');
     Route::view('damage-reports', 'admin.damage-reports');
     Route::view('requests', 'admin.requests');
+    Route::view('reports', 'admin.reports');
 });
 
 Route::prefix('store')->group(function () {

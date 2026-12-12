@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\Store\MovementController as StoreMovementController
 use App\Http\Controllers\Api\Store\StockOutController;
 use App\Http\Controllers\Api\Admin\StockRequestController as AdminStockRequestController;
 use App\Http\Controllers\Api\Store\StockRequestController as StoreStockRequestController;
+use App\Http\Controllers\Api\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Api\Store\ReportController as StoreReportController;
 
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
@@ -49,7 +51,6 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
             Route::get('stock', [WarehouseStockController::class, 'index']);
             Route::post('receive', [WarehouseStockController::class, 'receive']);
             Route::post('adjust', [WarehouseStockController::class, 'adjust']);
-
         });
 
         Route::get('movements', [MovementController::class, 'index']);
@@ -60,9 +61,24 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         Route::post('allocations/{allocation}/cancel', [AdminAllocationController::class, 'cancel']);
         Route::get('damage-reports', [AdminDamageReportController::class, 'index']);
         Route::get('stock-requests', [AdminStockRequestController::class, 'index']);
-Route::get('stock-requests/{stockRequest}', [AdminStockRequestController::class, 'show']);
-Route::post('stock-requests/{stockRequest}/approve', [AdminStockRequestController::class, 'approve']);
-Route::post('stock-requests/{stockRequest}/reject', [AdminStockRequestController::class, 'reject']);
+        Route::get('stock-requests/{stockRequest}', [AdminStockRequestController::class, 'show']);
+        Route::post('stock-requests/{stockRequest}/approve', [AdminStockRequestController::class, 'approve']);
+        Route::post('stock-requests/{stockRequest}/reject', [AdminStockRequestController::class, 'reject']);
+        Route::prefix('reports')->group(function () {
+            Route::get('stock', [AdminReportController::class, 'stock']);
+            Route::get('stores', [AdminReportController::class, 'stores']);
+
+            Route::get('charts/stock-by-category', [AdminReportController::class, 'chartStockByCategory']);
+            Route::get('charts/allocations', [AdminReportController::class, 'chartAllocations']);
+            Route::get('charts/top-products', [AdminReportController::class, 'chartTopProducts']);
+            Route::get('alerts', [AdminReportController::class, 'alerts']);
+
+            Route::middleware('throttle:20,1')->prefix('export')->group(function () {
+                Route::get('stock', [AdminReportController::class, 'exportStock']);
+                Route::get('stores', [AdminReportController::class, 'exportStores']);
+                Route::get('movements', [AdminReportController::class, 'exportMovements']);
+            });
+        });
     });
 
 /* ---------- Store ---------- */
@@ -80,8 +96,17 @@ Route::middleware(['auth:api', 'approved', 'role:store'])
         Route::post('damage-reports', [StoreDamageReportController::class, 'store']);
         Route::get('movements', [StoreMovementController::class, 'index']);
         Route::get('request-products', [StoreStockRequestController::class, 'products']);
-Route::get('stock-requests', [StoreStockRequestController::class, 'index']);
-Route::post('stock-requests', [StoreStockRequestController::class, 'store']);
-Route::get('stock-requests/{id}', [StoreStockRequestController::class, 'show'])->whereNumber('id');
-Route::post('stock-requests/{id}/cancel', [StoreStockRequestController::class, 'cancel'])->whereNumber('id');
+        Route::get('stock-requests', [StoreStockRequestController::class, 'index']);
+        Route::post('stock-requests', [StoreStockRequestController::class, 'store']);
+        Route::get('stock-requests/{id}', [StoreStockRequestController::class, 'show'])->whereNumber('id');
+        Route::post('stock-requests/{id}/cancel', [StoreStockRequestController::class, 'cancel'])->whereNumber('id');
+        Route::prefix('reports')->group(function () {
+            Route::get('charts/movements', [StoreReportController::class, 'chartMovements']);
+            Route::get('alerts', [StoreReportController::class, 'alerts']);
+
+            Route::middleware('throttle:20,1')->prefix('export')->group(function () {
+                Route::get('stock', [StoreReportController::class, 'exportStock']);
+                Route::get('movements', [StoreReportController::class, 'exportMovements']);
+            });
+        });
     });
