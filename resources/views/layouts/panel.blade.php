@@ -63,6 +63,10 @@
                             class="list-group-item list-group-item-action {{ request()->is('admin/requests') ? 'active' : '' }}">
                             <i class="bi bi-inbox me-2"></i>Stock Requests
                         </a>
+                        <a href="/admin/reports"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/reports') ? 'active' : '' }}">
+                            <i class="bi bi-bar-chart-line me-2"></i>Reports
+                        </a>
                         <a href="/admin/damage-reports"
                             class="list-group-item list-group-item-action {{ request()->is('admin/damage-reports') ? 'active' : '' }}">
                             <i class="bi bi-exclamation-octagon me-2"></i>Damage Reports
