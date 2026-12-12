@@ -187,3 +187,67 @@ function statusBadge(status) {
 }
 
 $(document).on("click", "#logoutBtn", Auth.logout);
+/* ---------- File downloads (the token must travel with the request) ---------- */
+function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+        URL.revokeObjectURL(url);
+    }, 1000);
+}
+
+function downloadFile(path, params, fallbackName) {
+    const qs = $.param(params || {});
+
+    return fetch(API + path + (qs ? "?" + qs : ""), {
+        headers: {
+            Authorization: "Bearer " + Auth.token(),
+            Accept: "application/json",
+        },
+    }).then(function (res) {
+        if (!res.ok) {
+            return res
+                .json()
+                .catch(function () {
+                    return {};
+                })
+                .then(function (body) {
+                    const err = new Error(
+                        body.message || "Download failed. Please try again.",
+                    );
+                    err.status = res.status;
+                    throw err;
+                });
+        }
+
+        const disposition = res.headers.get("Content-Disposition") || "";
+        const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+        const name = match ? decodeURIComponent(match[1]) : fallbackName;
+
+        return res.blob().then(function (blob) {
+            saveBlob(blob, name);
+        });
+    });
+}
+
+/* button helper: disables the button while the file is being prepared */
+function exportFile(path, params, fallbackName, $btn) {
+    if ($btn) $btn.prop("disabled", true);
+
+    downloadFile(path, params, fallbackName)
+        .catch(function (err) {
+            if (err.status === 401) {
+                Auth.logoutLocal();
+                return;
+            }
+            toast(err.message, "danger");
+        })
+        .finally(function () {
+            if ($btn) $btn.prop("disabled", false);
+        });
+}
