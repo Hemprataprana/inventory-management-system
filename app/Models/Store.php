@@ -5,7 +5,6 @@ use Illuminate\Database\Eloquent\Model;
 class Store extends Model
 {
     protected $fillable = ['name', 'code', 'address', 'phone', 'is_active'];
-
     public function users()
     {
         return $this->hasMany(User::class);

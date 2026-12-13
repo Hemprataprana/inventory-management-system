@@ -18,6 +18,8 @@ Route::prefix('admin')->group(function () {
     Route::view('damage-reports', 'admin.damage-reports');
     Route::view('requests', 'admin.requests');
     Route::view('reports', 'admin.reports');
+    Route::view('audit-log', 'admin.audit-log');
+Route::view('profile', 'admin.profile');
 });
 
 Route::prefix('store')->group(function () {
@@ -26,4 +28,5 @@ Route::prefix('store')->group(function () {
     Route::view('stock', 'store.stock');
     Route::view('history', 'store.history');
     Route::view('requests', 'store.requests');
+    Route::view('profile', 'store.profile');
 });

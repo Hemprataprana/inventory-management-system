@@ -109,23 +109,18 @@ class StockRequestService
                     $lines[] = ['product_id' => $item->product_id, 'quantity' => $qty];
                 }
             }
-
             if (! $lines) {
                 throw new BusinessRuleException('Approve at least one item, or reject the request.');
             }
-
-            // fails with a clear message (and rolls back this whole approval) if the warehouse is short
-            $allocation = $this->allocations->create(
+              $allocation = $this->allocations->create(
                 $request->store_id,
                 $lines,
                 "For request {$request->reference_no}" . ($adminNote ? ": {$adminNote}" : ''),
                 $admin
             );
-
             foreach ($items as $item) {
                 $item->update(['approved_quantity' => (int) $byProduct[$item->product_id]]);
             }
-
             $request->update([
                 'status'        => $full ? 'approved' : 'partially_approved',
                 'admin_note'    => $adminNote,
@@ -133,7 +128,6 @@ class StockRequestService
                 'reviewed_at'   => now(),
                 'allocation_id' => $allocation->id,
             ]);
-
             return $request->load('allocation:id,reference_no');
         });
     }
@@ -141,11 +135,9 @@ class StockRequestService
     private function lockPending(int $id): StockRequest
     {
         $request = StockRequest::whereKey($id)->lockForUpdate()->firstOrFail();
-
         if ($request->status !== 'pending') {
             throw new BusinessRuleException('This request is already ' . str_replace('_', ' ', $request->status) . '.');
         }
-
         return $request;
     }
 }

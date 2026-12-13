@@ -29,7 +29,6 @@ class WarehouseStockController extends Controller
                 COALESCE(SUM(warehouse_stock.quantity > 0 AND warehouse_stock.quantity <= products.reorder_level), 0) AS low_count
             ')
             ->first();
-
         return response()->json([
             'units' => (int) $row->units,
             'value' => (float) $row->value,
@@ -41,7 +40,6 @@ class WarehouseStockController extends Controller
     public function index(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->input('per_page', 10), 5), 50);
-
         $products = Product::with(['category:id,name', 'warehouseStock:id,product_id,quantity'])
             ->withSum('storeStock as stores_quantity', 'quantity')
             ->when($request->q, function ($query, $term) {
@@ -64,7 +62,6 @@ class WarehouseStockController extends Controller
             ))
             ->orderBy('name')
             ->paginate($perPage);
-
         return response()->json($products);
     }
 
@@ -77,7 +74,6 @@ class WarehouseStockController extends Controller
             'batch_no'   => ['nullable', 'string', 'max:50'],
             'note'       => ['nullable', 'string', 'max:500'],
         ]);
-
         $movement = $this->stock->addToWarehouse(
             $data['product_id'],
             $data['quantity'],
@@ -85,7 +81,6 @@ class WarehouseStockController extends Controller
             $request->user()->id,
             Arr::only($data, ['supplier', 'batch_no', 'note'])
         );
-
         return response()->json([
             'message' => "Stock added. New warehouse quantity: {$movement->balance_after}.",
             'data'    => $movement,
@@ -100,13 +95,10 @@ class WarehouseStockController extends Controller
             'quantity'   => ['required', 'integer', 'min:1', 'max:1000000'],
             'reason'     => ['required', 'string', 'max:500'],
         ]);
-
         $extra = ['note' => $data['reason']];
-
         $movement = $data['direction'] === 'in'
             ? $this->stock->addToWarehouse($data['product_id'], $data['quantity'], 'adjust', $request->user()->id, $extra)
             : $this->stock->removeFromWarehouse($data['product_id'], $data['quantity'], 'adjust', $request->user()->id, $extra);
-
         return response()->json([
             'message' => "Stock adjusted. New warehouse quantity: {$movement->balance_after}.",
             'data'    => $movement,

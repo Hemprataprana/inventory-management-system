@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\Admin\StockRequestController as AdminStockRequestCo
 use App\Http\Controllers\Api\Store\StockRequestController as StoreStockRequestController;
 use App\Http\Controllers\Api\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Api\Store\ReportController as StoreReportController;
+use App\Http\Controllers\Api\Admin\AuditLogController;
+use App\Http\Controllers\Api\ProfileController;
 
 /* ---------- Auth ---------- */
 Route::prefix('auth')->group(function () {
@@ -32,9 +34,14 @@ Route::prefix('auth')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 });
-
+/* ---------- Profile (admin and store) ---------- */
+Route::middleware(['auth:api', 'approved', 'audit'])->group(function () {
+    Route::put('profile', [ProfileController::class, 'update']);
+    Route::post('profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1');
+    Route::get('profile/activity', [ProfileController::class, 'activity']);
+});
 /* ---------- Admin ---------- */
-Route::middleware(['auth:api', 'approved', 'role:admin'])
+Route::middleware(['auth:api', 'approved', 'role:admin', 'audit'])
     ->prefix('admin')
     ->group(function () {
         Route::get('dashboard', AdminDashboardController::class);
@@ -67,22 +74,21 @@ Route::middleware(['auth:api', 'approved', 'role:admin'])
         Route::prefix('reports')->group(function () {
             Route::get('stock', [AdminReportController::class, 'stock']);
             Route::get('stores', [AdminReportController::class, 'stores']);
-
             Route::get('charts/stock-by-category', [AdminReportController::class, 'chartStockByCategory']);
             Route::get('charts/allocations', [AdminReportController::class, 'chartAllocations']);
             Route::get('charts/top-products', [AdminReportController::class, 'chartTopProducts']);
             Route::get('alerts', [AdminReportController::class, 'alerts']);
-
             Route::middleware('throttle:20,1')->prefix('export')->group(function () {
                 Route::get('stock', [AdminReportController::class, 'exportStock']);
                 Route::get('stores', [AdminReportController::class, 'exportStores']);
                 Route::get('movements', [AdminReportController::class, 'exportMovements']);
             });
         });
+        Route::get('audit-logs', [AuditLogController::class, 'index']);
     });
 
 /* ---------- Store ---------- */
-Route::middleware(['auth:api', 'approved', 'role:store'])
+Route::middleware(['auth:api', 'approved', 'role:store', 'audit'])
     ->prefix('store')
     ->group(function () {
         Route::get('ping', fn() => response()->json(['message' => 'Store area OK']));

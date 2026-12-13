@@ -68,7 +68,6 @@ class AllocationController extends Controller
         ]);
     }
 
-    /** Active products that still have warehouse stock, for the product picker */
     public function products(Request $request): JsonResponse
     {
         $products = Product::where('is_active', true)

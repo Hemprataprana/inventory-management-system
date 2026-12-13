@@ -48,9 +48,7 @@ class AllocationController extends Controller
         $this->service->reject($allocation->id, $data['reason'], $request->user());
         return response()->json(['message' => "Allocation {$allocation->reference_no} rejected. Stock returned to the warehouse."]);
     }
-
-    /** Only allocations of the logged-in user's own store: other ids give 404 */
-    private function own(Request $request, int $id): Allocation
+ private function own(Request $request, int $id): Allocation
     {
         return Allocation::where('store_id', $request->user()->store_id)->findOrFail($id);
     }

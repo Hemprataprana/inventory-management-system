@@ -23,7 +23,6 @@ class ReportController extends Controller
     {
         $days = in_array((int) $request->input('days', 30), [7, 30, 90], true) ? (int) $request->input('days', 30) : 30;
         $start = now()->subDays($days - 1)->startOfDay();
-
         $rows = DB::table('stock_movements')
             ->where('store_id', $request->user()->store_id)
             ->whereDate('created_at', '>=', $start->toDateString())
@@ -36,7 +35,6 @@ class ReportController extends Controller
             ->groupBy('day')
             ->get()
             ->keyBy('day');
-
         $labels = $received = $sold = $written = [];
         foreach (CarbonPeriod::create($start, now()->startOfDay()) as $date) {
             $key = $date->format('Y-m-d');
@@ -45,7 +43,6 @@ class ReportController extends Controller
             $sold[]     = (int) ($rows[$key]->sold ?? 0);
             $written[]  = (int) ($rows[$key]->written_off ?? 0);
         }
-
         return response()->json([
             'labels' => $labels, 'received' => $received, 'sold' => $sold, 'written_off' => $written,
         ]);
@@ -56,7 +53,6 @@ class ReportController extends Controller
         $base = StoreStock::where('store_id', $request->user()->store_id)
             ->whereHas('product', fn ($p) => $p->where('is_active', true)
                 ->whereColumn('store_stock.quantity', '<=', 'products.reorder_level'));
-
         $items = (clone $base)->with('product:id,name,sku,unit,reorder_level')
             ->orderBy('quantity')->limit(10)->get()
             ->map(fn ($s) => [
@@ -65,7 +61,6 @@ class ReportController extends Controller
                 'quantity'      => $s->quantity,
                 'reorder_level' => $s->product->reorder_level,
             ]);
-
         return response()->json(['total' => (clone $base)->count(), 'items' => $items]);
     }
 
@@ -73,7 +68,6 @@ class ReportController extends Controller
     {
         $format = $request->validate(['format' => ['required', Rule::in(['csv', 'pdf'])]])['format'];
         $level = $request->input('level');
-
         $stock = StoreStock::where('store_id', $request->user()->store_id)
             ->whereHas('product')
             ->with(['product:id,name,sku,unit,price,reorder_level,category_id', 'product.category:id,name'])
@@ -95,21 +89,16 @@ class ReportController extends Controller
             ->get()
             ->sortBy(fn ($s) => $s->product->name)
             ->values();
-
         $headings = ['Product', 'SKU', 'Category', 'Unit', 'Price (INR)', 'Quantity', 'Reorder level', 'Status', 'Value (INR)'];
-
         $rows = $stock->map(function ($s) {
             $p = $s->product;
             $status = $s->quantity === 0 ? 'Out of stock' : ($s->quantity <= $p->reorder_level ? 'Low' : 'In stock');
-
             return [$p->name, $p->sku, $p->category?->name, $p->unit, (float) $p->price, $s->quantity,
                     $p->reorder_level, $status, round($s->quantity * (float) $p->price, 2)];
         })->all();
-
         if ($rows) {
             $rows[] = ['TOTAL', '', '', '', '', $stock->sum('quantity'), '', '', round(array_sum(array_column($rows, 8)), 2)];
         }
-
         return $this->reports->download($format, 'My stock', $request->user()->store->name, $headings, $rows, 'my-stock');
     }
 
@@ -120,14 +109,10 @@ class ReportController extends Controller
             'from'   => ['nullable', 'date'],
             'to'     => ['nullable', 'date'],
         ])['format'];
-
         $filters = $request->only(['q', 'type', 'direction', 'from', 'to']);
         $filters['store_id'] = $request->user()->store_id;      // always the user's own store
-
         $movements = $this->reports->movementQuery($filters)->limit(20000)->get();
-
         [$headings, $rows] = $this->reports->movementExport($movements);
-
         return $this->reports->download($format, 'Stock history', $request->user()->store->name, $headings, $rows, 'stock-history');
     }
 }

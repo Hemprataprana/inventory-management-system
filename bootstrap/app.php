@@ -10,11 +10,13 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
+        
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'approved' => \App\Http\Middleware\EnsureUserIsApproved::class,
+            'audit' => \App\Http\Middleware\AuditTrail::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

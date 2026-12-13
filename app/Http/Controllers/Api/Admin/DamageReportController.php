@@ -12,9 +12,7 @@ class DamageReportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
-
         $perPage = min(max((int) $request->input('per_page', 10), 5), 50);
-
         $reports = DamageReport::with(['store:id,name,code', 'product:id,name,sku,unit', 'reporter:id,name'])
             ->when($request->store_id, fn ($q, $id) => $q->where('store_id', $id))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
@@ -29,7 +27,6 @@ class DamageReportController extends Controller
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->latest('id')
             ->paginate($perPage);
-
         return response()->json($reports);
     }
 }

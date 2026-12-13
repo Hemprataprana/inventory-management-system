@@ -30,6 +30,7 @@ class User extends Authenticatable implements JWTSubject
         'rejection_reason',
         'approved_at',
         'approved_by',
+        "password_changed_at"
     ];
 
     /**
@@ -53,6 +54,7 @@ class User extends Authenticatable implements JWTSubject
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
             'password' => 'hashed',
+            'password_changed_at' => 'datetime',
         ];
     }
 
@@ -101,6 +103,7 @@ class User extends Authenticatable implements JWTSubject
         return [
             'role' => $this->role,
             'store_id' => $this->store_id,
+            'pwd' => $this->password_changed_at?->timestamp ?? 0, 
         ];
     }
 }

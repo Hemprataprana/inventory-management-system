@@ -34,7 +34,6 @@ class ProductController extends Controller
             ->paginate($perPage);
         return response()->json($products);
     }
-
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
@@ -76,7 +75,6 @@ class ProductController extends Controller
         $inPendingAllocation = AllocationItem::where('product_id', $product->id)
             ->whereHas('allocation', fn($q) => $q->where('status', 'pending'))
             ->exists();
-
         if ($inPendingAllocation) {
             return response()->json([
                 'message' => 'This product is part of a pending allocation and cannot be deleted yet.',

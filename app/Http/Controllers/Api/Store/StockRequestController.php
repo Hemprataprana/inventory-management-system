@@ -29,27 +29,22 @@ class StockRequestController extends Controller
             ->orderBy('name')
             ->limit(15)
             ->get(['id', 'name', 'sku', 'unit', 'image']);
-
         $mine = StoreStock::where('store_id', $request->user()->store_id)
             ->whereIn('product_id', $products->pluck('id'))
             ->pluck('quantity', 'product_id');
-
         $products->each(fn ($p) => $p->setAttribute('in_store', (int) ($mine[$p->id] ?? 0)));
-
         return response()->json(['data' => $products]);
     }
 
     public function index(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->input('per_page', 10), 5), 50);
-
         $requests = StockRequest::where('store_id', $request->user()->store_id)
             ->withCount('items')
             ->withSum('items as total_quantity', 'quantity')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest('id')
             ->paginate($perPage);
-
         return response()->json($requests);
     }
 
@@ -61,7 +56,6 @@ class StockRequestController extends Controller
             'reviewer:id,name',
             'allocation:id,reference_no,status',
         ]);
-
         return response()->json(['data' => $stockRequest]);
     }
 
@@ -77,9 +71,7 @@ class StockRequestController extends Controller
             ],
             'items.*.quantity'   => ['required', 'integer', 'min:1', 'max:1000000'],
         ]);
-
         $stockRequest = $this->service->create($request->user(), $data['items'], $data['urgency'], $data['note'] ?? null);
-
         return response()->json([
             'message' => "Request {$stockRequest->reference_no} sent to the admin.",
             'data'    => $stockRequest,
@@ -89,9 +81,7 @@ class StockRequestController extends Controller
     public function cancel(Request $request, int $id): JsonResponse
     {
         $stockRequest = $this->own($request, $id);
-
         $this->service->cancel($stockRequest->id);
-
         return response()->json(['message' => "Request {$stockRequest->reference_no} cancelled."]);
     }
 

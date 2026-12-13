@@ -15,9 +15,7 @@ class MovementController extends Controller
             'from' => ['nullable', 'date'],
             'to'   => ['nullable', 'date'],
         ]);
-
         $perPage = min(max((int) $request->input('per_page', 15), 5), 50);
-
         $movements = StockMovement::with([
                 'product:id,name,sku,unit,deleted_at',
                 'store:id,name,code',
@@ -39,7 +37,6 @@ class MovementController extends Controller
             ->when($request->to, fn ($q, $date) => $q->whereDate('created_at', '<=', $date))
             ->latest('id')
             ->paginate($perPage);
-
         return response()->json($movements);
     }
 }

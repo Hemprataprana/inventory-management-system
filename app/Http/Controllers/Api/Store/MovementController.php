@@ -12,9 +12,7 @@ class MovementController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
-
         $perPage = min(max((int) $request->input('per_page', 15), 5), 50);
-
         $movements = StockMovement::where('store_id', $request->user()->store_id)   // own store only
             ->with(['product:id,name,sku,unit', 'creator:id,name'])
             ->when($request->q, function ($query, $term) {
@@ -30,7 +28,6 @@ class MovementController extends Controller
             ->when($request->to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->latest('id')
             ->paginate($perPage);
-
         return response()->json($movements);
     }
 }
