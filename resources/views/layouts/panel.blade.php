@@ -15,7 +15,9 @@
         <span class="navbar-brand mb-0"><i class="bi bi-box-seam me-2"></i>Inventory System</span>
         <div class="d-flex align-items-center text-white">
             <span class="me-3">
-                <i class="bi bi-person-circle me-1"></i><span id="navUserName"></span>
+                <a href="/{{ $role }}/profile" class="text-white text-decoration-none" title="My profile">
+                    <i class="bi bi-person-circle me-1"></i><span id="navUserName"></span>
+                </a>
                 <span class="badge bg-secondary ms-1">{{ ucfirst($role) }}</span>
             </span>
             <button id="logoutBtn" class="btn btn-outline-light btn-sm">Logout</button>
@@ -66,6 +68,10 @@
                         <a href="/admin/reports"
                             class="list-group-item list-group-item-action {{ request()->is('admin/reports') ? 'active' : '' }}">
                             <i class="bi bi-bar-chart-line me-2"></i>Reports
+                        </a>
+                        <a href="/admin/audit-log"
+                            class="list-group-item list-group-item-action {{ request()->is('admin/audit-log') ? 'active' : '' }}">
+                            <i class="bi bi-shield-check me-2"></i>Audit Log
                         </a>
                         <a href="/admin/damage-reports"
                             class="list-group-item list-group-item-action {{ request()->is('admin/damage-reports') ? 'active' : '' }}">
